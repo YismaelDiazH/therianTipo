@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Qué Bicho Eres? | Test Therian Sarcástico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@300;500;700&display=swap');
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            background-image: radial-gradient(#1a331a 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        h1, h2, .marker-font {
+            font-family: 'Permanent Marker', cursive;
+        }
+
+        .brutal-card {
+            background: #111;
+            border: 4px solid #4ade80;
+            box-shadow: 10px 10px 0px #1a331a;
+        }
+
+        .option-btn {
+            transition: all 0.2s;
+            border: 2px solid #333;
+            background: #1a1a1a;
+        }
+
+        .option-btn:hover {
+            background: #2d4a2d;
+            border-color: #4ade80;
+            transform: scale(1.02) rotate(-1deg);
+        }
+
+        .option-btn.selected {
+            background: #4ade80;
+            color: #000;
+            font-weight: bold;
+            transform: scale(1.05);
+        }
+
+        .result-glow {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #4ade80; }
+            to { text-shadow: 0 0 30px #22c55e, 0 0 50px #15803d; }
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+    <div class="max-w-xl w-full">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="brutal-card p-8 text-center">
+            <h1 class="text-5xl text-green-400 mb-4 uppercase tracking-tighter">¿Qué animalito eres hoy?</h1>
+            <p class="text-xl mb-6 italic text-gray-400">"Porque ser humano es demasiado aburrido y prefieres ladrarle a los árboles, ¿no?"</p>
+            <button onclick="startQuiz()" class="bg-green-500 text-black px-10 py-4 text-2xl font-bold uppercase hover:bg-white transition-colors">
+                Revelar mi trauma animal
+            </button>
+        </div>
+
+        <!-- El Quiz -->
+        <div id="quiz-container" class="brutal-card p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span class="bg-green-500 text-black px-3 py-1 font-bold rounded" id="progress-tag">PREGUNTA 1/10</span>
+                <span class="text-xs text-gray-500 uppercase tracking-widest">Involucionando...</span>
+            </div>
+            
+            <h2 id="question-text" class="text-2xl mb-2">Pregunta</h2>
+            <p id="sarcastic-comment" class="text-sm text-green-500 italic mb-6">Comentario burlón aquí...</p>
+
+            <div id="options-container" class="space-y-4">
+                <!-- Botones inyectados -->
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="brutal-card p-8 hidden text-center">
+            <h2 class="text-2xl mb-2 text-gray-400">Felicidades, tu Theriantipo es un:</h2>
+            <div id="result-animal" class="text-6xl result-glow mb-4 text-green-400 uppercase">ANIMAL</div>
+            <div id="result-icon" class="text-8xl mb-6">🐾</div>
+            <p id="result-desc" class="text-lg mb-8 bg-black p-4 border-l-4 border-green-500"></p>
+            
+            <div class="space-y-4">
+                <button onclick="location.reload()" class="w-full bg-white text-black py-3 font-bold uppercase hover:bg-green-400">
+                    Hacer el ridículo otra vez
+                </button>
+                <p class="text-xs text-gray-600 uppercase">Aviso: Este test no sustituye una terapia de verdad.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "¿Dónde prefieres pasar el sábado por la noche?",
+                c: "Aviso: 'Debajo de mi cama' no cuenta como hábitat natural.",
+                opts: [
+                    { t: "En un bosque profundo y húmedo", v: "A" },
+                    { t: "Ronroneando en el sofá de alguien", v: "B" },
+                    { t: "Gritando desde la rama de un árbol", v: "C" },
+                    { t: "Escondido bajo una piedra caliente", v: "D" },
+                    { t: "Corriendo detrás de un coche o un palo", v: "E" }
+                ]
+            },
+            {
+                q: "Si ves a un extraño, tu primera reacción es...",
+                c: "Socializar como una persona normal ya no es opción, ¿verdad?",
+                opts: [
+                    { t: "Gruñirle muy fuerte para que se largue", v: "A" },
+                    { t: "Ignorarlo hasta que me dé comida", v: "B" },
+                    { t: "Repetir exactamente lo que acaba de decir", v: "C" },
+                    { t: "Quedarme quieto y esperar que no me pise", v: "D" },
+                    { t: "Saltarle encima y lamerle la cara", v: "E" }
+                ]
+            },
+            {
+                q: "¿Cuál es tu 'habilidad especial'?",
+                c: "Aparte de procrastinar en TikTok, claro.",
+                opts: [
+                    { t: "Dormir 6 meses seguidos", v: "A" },
+                    { t: "Caer siempre de pie", v: "B" },
+                    { t: "Tener un vocabulario de 5 palabras", v: "C" },
+                    { t: "Cambiar de piel cuando me aburro", v: "D" },
+                    { t: "Perseguir mi propia cola", v: "E" }
+                ]
+            },
+            {
+                q: "¿Qué te gustaría comer ahora mismo?",
+                c: "Si dices 'croquetas', ya sabemos por dónde vas.",
+                opts: [
+                    { t: "Un salmón crudo recién sacado del río", v: "A" },
+                    { t: "Atún de lata (pero de marca cara)", v: "B" },
+                    { t: "Semillas y un poco de fruta tropical", v: "C" },
+                    { t: "Un ratón que pillé desprevenido", v: "D" },
+                    { t: "Cualquier cosa que caiga al suelo", v: "E" }
+                ]
+            },
+            {
+                q: "Tu forma ideal de comunicación es...",
+                c: "Porque hablar es de humanos básicos.",
+                opts: [
+                    { t: "Un rugido que haga vibrar el suelo", v: "A" },
+                    { t: "Un maullido pasivo-agresivo", v: "B" },
+                    { t: "Un graznido que despierte al vecino", v: "C" },
+                    { t: "Un siseo amenazante", v: "D" },
+                    { t: "Un ladrido histérico por una mosca", v: "E" }
+                ]
+            },
+            {
+                q: "¿Cómo te sientes respecto a la ropa?",
+                c: "Sabemos que prefieres andar en cueros, pero hay leyes.",
+                opts: [
+                    { t: "Me sobra todo, quiero pelaje", v: "A" },
+                    { t: "Solo acepto seda y cosas suaves", v: "B" },
+                    { t: "Algo colorido para que me miren", v: "C" },
+                    { t: "Algo ajustado, como una segunda piel", v: "D" },
+                    { t: "No me importa, me la voy a morder", v: "E" }
+                ]
+            },
+            {
+                q: "En una pelea, tú eres el que...",
+                c: "Peleas de bar no cuentan como 'instinto depredador'.",
+                opts: [
+                    { t: "Suelta un zarpazo y acaba con todo", v: "A" },
+                    { t: "Rasguña y corre a esconderse bajo el mueble", v: "B" },
+                    { t: "Vuela lejos mientras insulta desde arriba", v: "C" },
+                    { t: "Muerde y se va arrastrando", v: "D" },
+                    { t: "Se pelea con su propio reflejo", v: "E" }
+                ]
+            },
+            {
+                q: "¿Qué haces si te aburres?",
+                c: "A ver qué comportamiento errático eliges.",
+                opts: [
+                    { t: "Rascarme la espalda contra un pino", v: "A" },
+                    { t: "Tirar cosas de la mesa solo por verlas caer", v: "B" },
+                    { t: "Gritar '¡HOLA!' hasta que alguien responda", v: "C" },
+                    { t: "Mirar a la nada durante tres horas", v: "D" },
+                    { t: "Excavar un agujero en el jardín", v: "E" }
+                ]
+            },
+            {
+                q: "¿Cómo te ven tus amigos (humanos)?",
+                c: "Probablemente te ven con preocupación, pero dinos tu versión.",
+                opts: [
+                    { t: "Como alguien imponente pero flojo", v: "A" },
+                    { t: "Como un divo que se cree superior", v: "B" },
+                    { t: "Como el payaso que no se calla nunca", v: "C" },
+                    { t: "Como alguien raro que no parpadea", v: "D" },
+                    { t: "Como el tonto motivado del grupo", v: "E" }
+                ]
+            },
+            {
+                q: "Finalmente, ¿por qué haces este test?",
+                c: "Sé honesto, bicho.",
+                opts: [
+                    { t: "Porque siento el llamado del bosque", v: "A" },
+                    { t: "Porque soy el protagonista de mi propia serie", v: "B" },
+                    { t: "Porque quiero atención y plumas", v: "C" },
+                    { t: "Porque soy misterioso y oscuro", v: "D" },
+                    { t: "¡Porque guau guau, un palo!", v: "E" }
+                ]
+            }
+        ];
+
+        const results = {
+            "A": { n: "Oso Gruñón", i: "🐻", d: "Eres un Oso. Básicamente quieres que todo el mundo te deje en paz para dormir y comer miel. Eres peligroso, pero sobre todo tienes mucha flojera social." },
+            "B": { n: "Gato Egocéntrico", i: "🐱", d: "Eres un Gato. Te crees el centro del universo, ignoras a quien te quiere y solo te acercas cuando hay beneficios. Un clásico." },
+            "C": { n: "Loro Escandaloso", i: "🦜", d: "Eres un Loro. No callas ni debajo del agua y tu único objetivo es que todos te miren. Eres el alma de la fiesta y el dolor de cabeza de tus vecinos." },
+            "D": { n: "Serpiente Rarita", i: "🐍", d: "Eres una Víbora. Te gusta el drama silencioso, el sol y asustar a la gente quedándote quieto en un rincón. Un poco 'edgy' para mi gusto." },
+            "E": { n: "Perro Atolondrado", i: "🐶", d: "Eres un Perro. Tienes la profundidad intelectual de una cuchara, pero eres feliz. Te emocionas con cualquier cosa y probablemente te distraes con..." }
+        };
+
+        let currentIdx = 0;
+        let score = [];
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const data = questions[currentIdx];
+            document.getElementById('progress-tag').innerText = `PREGUNTA ${currentIdx + 1}/10`;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('sarcastic-comment').innerText = data.c;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.opts.forEach(o => {
+                const b = document.createElement('button');
+                b.className = "option-btn w-full p-4 rounded text-left font-bold uppercase";
+                b.innerText = o.t;
+                b.onclick = () => select(o.v);
+                container.appendChild(b);
+            });
+        }
+
+        function select(val) {
+            score.push(val);
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                showQuestion();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const counts = {};
+            score.forEach(s => counts[s] = (counts[s] || 0) + 1);
+            const winner = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+            
+            const final = results[winner];
+            document.getElementById('result-animal').innerText = final.n;
+            document.getElementById('result-icon').innerText = final.i;
+            document.getElementById('result-desc').innerText = final.d;
+        }
+    </script>
+</body>
+</html>
